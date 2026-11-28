@@ -1,0 +1,6 @@
+{
+  "name": "AI Text Detector",
+  "description": "Offline-first multi-page stylometric AI text detector with 8 deterministic linguistic metrics, animated SVG gauges, and interactive pattern highlighting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

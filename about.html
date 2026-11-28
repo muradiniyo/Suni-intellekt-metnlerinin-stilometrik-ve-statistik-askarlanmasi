@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Tool — AI Text Detector</title>
+    <meta
+      name="description"
+      content="Scientific breakdown of the 8 stylometric metrics, weighted linear formula, text highlighter methodology, and academic research limitations."
+    />
+    <meta property="og:title" content="About Tool — AI Text Detector" />
+    <meta
+      property="og:description"
+      content="Transparent explanation of the deterministic 8-metric stylometric scoring model and its academic limitations."
+    />
+    <meta property="og:type" content="website" />
+    <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="index.html" class="brand-wordmark">AI Text Detector</a>
+
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <a href="index.html" class="nav-link" data-nav-page="index.html">Detector</a>
+          <a href="about.html" class="nav-link is-active" data-nav-page="about.html">About Tool</a>
+          <a href="privacy.html" class="nav-link" data-nav-page="privacy.html">Privacy Policy</a>
+          <a href="terms.html" class="nav-link" data-nav-page="terms.html">Terms of Use</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="theme-toggle"
+            class="theme-toggle-btn"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Switch to Day Mode"
+          >
+            <span>Day Mode</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-menu-toggle"
+            class="mobile-menu-btn"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+            aria-label="Toggle navigation menu"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav-drawer" class="mobile-nav-drawer" aria-label="Mobile navigation">
+        <a href="index.html" class="nav-link" data-nav-page="index.html">Detector</a>
+        <a href="about.html" class="nav-link is-active" data-nav-page="about.html">About Tool</a>
+        <a href="privacy.html" class="nav-link" data-nav-page="privacy.html">Privacy Policy</a>
+        <a href="terms.html" class="nav-link" data-nav-page="terms.html">Terms of Use</a>
+      </nav>
+    </header>
+
+    <main id="main-content" class="page-main page-main--narrow">
+      <section class="page-intro" aria-labelledby="about-heading">
+        <h1 id="about-heading" class="page-title">About the Stylometric Engine</h1>
+        <p class="page-subtitle">
+          A transparent look at the mathematical model, 8 normalized linguistic indicators, inline pattern highlighter, and inherent limitations of statistical authorship analysis.
+        </p>
+      </section>
+
+      <div class="prose-stack">
+        <article class="content-card">
+          <h2>Scale-Invariant Multi-Window Architecture &amp; Noisy-OR Model</h2>
+          <p>
+            To prevent metric decay on long documents while preserving sub-50ms execution even on 100,000,000+ character files, AI Text Detector adapts its sampling strategy to document length:
+          </p>
+          <ul>
+            <li><strong>&le; 300 words:</strong> Analyzes the complete text as a single window.</li>
+            <li><strong>301 to 25,000 words:</strong> Evaluates overlapping 250-word sliding windows (step 125 words) and computes the statistical <strong>median</strong> of each metric across all windows.</li>
+            <li><strong>&gt; 25,000 words (up to 100M+ characters):</strong> Applies <strong>Stratified Reservoir Sampling</strong> to extract 100 evenly distributed 250-word windows across the beginning, middle, and end in O(1) bounded time.</li>
+          </ul>
+          <p>
+            Rather than simple linear averaging — which can dilute strong localized evidence — normalized window medians S<sub>i</sub> &isin; [0, 1] are combined using the probabilistic <strong>Noisy-OR</strong> evidence aggregation model:
+          </p>
+
+          <div class="formula-block" aria-label="Probabilistic Noisy-OR formula">
+            <div class="formula-equation">
+              P<sub>AI</sub> = 1 &minus; &Pi;<sub>i=1..8</sub> (1 &minus; w<sub>i</sub> &times; S<sub>i</sub>)
+            </div>
+            <div class="formula-caption font-mono tabular-nums">
+              Zero AI evidence (S<sub>i</sub> = 0) guarantees exactly 0%, while strong signals in 2-3 metrics elevate P<sub>AI</sub> to 75%-95%.
+            </div>
+          </div>
+
+          <p>
+            The resulting percentage maps onto four transparent visual probability intervals:
+            <strong>0-20%</strong> (Likely Human), <strong>21-50%</strong> (Mixed / Low AI Signal),
+            <strong>51-75%</strong> (Moderate-High AI Signal), and <strong>76-100%</strong> (High AI Probability).
+          </p>
+        </article>
+
+        <article class="content-card">
+          <h2>The 8 Length-Invariant Stylometric Metrics</h2>
+          <p>
+            Each metric is computed independently inside 250-word windows and normalized to [0.0, 1.0] so scores remain strictly comparable between a 200-word essay and a 500-page manuscript.
+          </p>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th class="num">Evidence w<sub>i</sub></th>
+                  <th>Mathematical Basis &amp; Linguistic Signal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1. Burstiness Inverse</td>
+                  <td class="num font-mono tabular-nums">0.58</td>
+                  <td>
+                    Excludes short headers (&lt;4 words) and maps sentence-length coefficient of variation (CV = &sigma;/&mu;) onto [0, 1]: CV 0.30 &rarr; 0.90, CV 0.55 &rarr; 0.45, CV &ge; 0.85 &rarr; &le; 0.05.
+                  </td>
+                </tr>
+                <tr>
+                  <td>2. MATTR (50-Word Window)</td>
+                  <td class="num font-mono tabular-nums">0.44</td>
+                  <td>
+                    Moving-Average Type-Token Ratio computed over 50-word sliding windows and calibrated to the characteristic LLM uniformity band (0.72-0.78).
+                  </td>
+                </tr>
+                <tr>
+                  <td>3. 3-Gram Repetition Density</td>
+                  <td class="num font-mono tabular-nums">0.54</td>
+                  <td>
+                    Repeated contiguous 3-word sequences per 100 words inside each window (&ge; 2 repeats/100w yields &gt; 0.70 signal).
+                  </td>
+                </tr>
+                <tr>
+                  <td>4. Syllable Complexity Uniformity</td>
+                  <td class="num font-mono tabular-nums">0.38</td>
+                  <td>
+                    Blends the proportion of multisyllabic words (&ge; 3 syllables) with low variance in character word length across each window.
+                  </td>
+                </tr>
+                <tr>
+                  <td>5. Typographic Signature</td>
+                  <td class="num font-mono tabular-nums">0.42</td>
+                  <td>
+                    Measures per-100-word density of em-dashes (&mdash;), semicolons (;), and colon-list structures favored in formatted model output.
+                  </td>
+                </tr>
+                <tr>
+                  <td>6. Multi-LLM Cliche Lexicon</td>
+                  <td class="num font-mono tabular-nums">0.72</td>
+                  <td>
+                    Dictionary covering ChatGPT, Claude, Gemini, DeepSeek, and Grok vocabulary (<em>delve, tapestry, pivotal, underscore, streamline, foster, leverage, harness, robust, seamless, holistic, paradigm, nuanced, catalyst, elevate, empower, embark, meticulous, beacon, vibrant</em>) plus stock phrases (<em>"in today's", "when it comes to", "it's worth noting"</em>).
+                  </td>
+                </tr>
+                <tr>
+                  <td>7. Syntactic Parallelism &amp; Rule of 3</td>
+                  <td class="num font-mono tabular-nums">0.58</td>
+                  <td>
+                    Regex detection of paired contrasts (<em>"not only ... but also"</em>, <em>"whether it's ... or"</em>) and triple enumerations (<em>X, Y, and Z</em>).
+                  </td>
+                </tr>
+                <tr>
+                  <td>8. Impersonal Tone &amp; Contractions</td>
+                  <td class="num font-mono tabular-nums">0.30</td>
+                  <td>
+                    Measures the absence of natural contractions (<em>don't, it's, can't</em>) and first-person pronouns (<em>I, my, we, our</em>).
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="content-card">
+          <h2>How the Interactive Text Highlighter Works</h2>
+          <p>
+            After computing the 8 metrics, the engine maps character offsets back onto your exact original text without altering characters or rendering raw HTML. Non-overlapping inline spans are layered cleanly inside sentence segments, allowing you to filter each category independently:
+          </p>
+
+          <div class="annotation-guide-grid">
+            <div class="annotation-guide-item">
+              <span class="hl-token hl-buzzword">multifaceted<span class="hl-badge">[LLM Buzzword]</span></span>
+              <p>Purple highlight identifying single tokens present in the curated overrepresented LLM vocabulary lexicon.</p>
+            </div>
+
+            <div class="annotation-guide-item">
+              <span class="hl-token hl-syntax">clear, concise, and effective<span class="hl-badge">[Syntax Pattern]</span></span>
+              <p>Orange wavy underline marking paired rhetorical contrasts and Rule of Three triple-term enumerations.</p>
+            </div>
+
+            <div class="annotation-guide-item">
+              <span class="hl-token hl-punctuation">&mdash;<span class="hl-badge">[Punctuation/Dash]</span></span>
+              <p>Red pill marker flagging em-dashes (&mdash;) and semicolons (;) that contribute to typographic signature density.</p>
+            </div>
+
+            <div class="annotation-guide-item">
+              <span class="hl-sentence">Uniform 18-word sentence rhythm.<span class="hl-badge hl-sentence-badge">[Uniform Sentence]</span></span>
+              <p>Blue dashed underline highlighting sentences falling tightly inside the 16-22 word window with low length variance.</p>
+            </div>
+
+            <div class="annotation-guide-item">
+              <span class="hl-token hl-trigram">in today's digital<span class="hl-badge">[Repeated 3-Gram]</span></span>
+              <p>Teal marker pinpointing 3-word sequences appearing two or more times across the passage.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="content-card">
+          <h2>Academic Research Limitations</h2>
+          <p>
+            Stylometric indicators provide transparent statistical evidence, not certainty. Peer-reviewed research consistently demonstrates important boundaries that every reader should understand:
+          </p>
+          <ul>
+            <li>
+              <strong>Formal &amp; Academic Human Prose:</strong> Technical documentation, legal briefs, and peer-reviewed academic writing naturally contain fewer contractions, more complex vocabulary, and disciplined sentence structure, which can elevate false-positive readings.
+            </li>
+            <li>
+              <strong>Non-Native English Writers:</strong> Writers who learned structured academic English often rely on consistent sentence templates and transitional adverbs (<em>moreover, furthermore</em>), which can resemble model-generated patterns.
+            </li>
+            <li>
+              <strong>Short Passages:</strong> Texts under 100 characters lack sufficient sentence and token counts to estimate variance or n-gram repetition reliably. Longer passages (250+ words) yield more stable estimates.
+            </li>
+            <li>
+              <strong>Human-AI Co-Editing:</strong> Heavily edited AI drafts or human drafts polished with grammar tools blend statistical signals from both sources and typically register in intermediate zones.
+            </li>
+          </ul>
+          <p>
+            Always treat stylometric output as one diagnostic signal alongside domain context, version history, and human judgment.
+          </p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>AI Text Detector &middot; Offline Deterministic Stylometric Analysis</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="index.html">Detector</a>
+          <a href="about.html">About Tool</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms of Use</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

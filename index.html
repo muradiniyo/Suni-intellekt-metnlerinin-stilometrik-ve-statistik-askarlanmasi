@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Text Detector — Offline Stylometric Analysis</title>
+    <meta
+      name="description"
+      content="Offline-first multi-page stylometric AI text detector with 8 deterministic linguistic metrics, animated SVG gauges, and interactive pattern highlighting."
+    />
+    <meta property="og:title" content="AI Text Detector — Offline Stylometric Analysis" />
+    <meta
+      property="og:description"
+      content="100% client-side deterministic stylometric engine measuring 8 linguistic signals with zero external API calls."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="index.html" class="brand-wordmark">AI Text Detector</a>
+
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <a href="index.html" class="nav-link is-active" data-nav-page="index.html">Detector</a>
+          <a href="about.html" class="nav-link" data-nav-page="about.html">About Tool</a>
+          <a href="privacy.html" class="nav-link" data-nav-page="privacy.html">Privacy Policy</a>
+          <a href="terms.html" class="nav-link" data-nav-page="terms.html">Terms of Use</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="theme-toggle"
+            class="theme-toggle-btn"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Switch to Day Mode"
+          >
+            <span>Day Mode</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-menu-toggle"
+            class="mobile-menu-btn"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+            aria-label="Toggle navigation menu"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav-drawer" class="mobile-nav-drawer" aria-label="Mobile navigation">
+        <a href="index.html" class="nav-link is-active" data-nav-page="index.html">Detector</a>
+        <a href="about.html" class="nav-link" data-nav-page="about.html">About Tool</a>
+        <a href="privacy.html" class="nav-link" data-nav-page="privacy.html">Privacy Policy</a>
+        <a href="terms.html" class="nav-link" data-nav-page="terms.html">Terms of Use</a>
+      </nav>
+    </header>
+
+    <main id="main-content" class="page-main">
+      <section class="page-intro" aria-labelledby="detector-heading">
+        <h1 id="detector-heading" class="page-title">Stylometric AI Text Detector</h1>
+        <p class="page-subtitle">
+          Evaluate sentence rhythm, lexical diversity, n-gram repetition, syntactic parallelism, and typographic signatures entirely in your browser with deterministic mathematics.
+        </p>
+      </section>
+
+      <section class="features-section" aria-labelledby="why-use-heading">
+        <h2 id="why-use-heading" class="section-heading">Why Use This Tool?</h2>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-card-index font-mono tabular-nums">01</span>
+            <h3 class="feature-card-title">100% Client-Side &amp; Private</h3>
+            <p class="feature-card-desc">Text never leaves your browser. All calculations execute locally in temporary memory.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-card-index font-mono tabular-nums">02</span>
+            <h3 class="feature-card-title">Works Completely Offline</h3>
+            <p class="feature-card-desc">No Wi-Fi, cloud server, or external library is required once the page loads.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-card-index font-mono tabular-nums">03</span>
+            <h3 class="feature-card-title">Zero AI API &amp; Free</h3>
+            <p class="feature-card-desc">Pure mathematical and stylometric engine with deterministic, reproducible scoring.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-card-index font-mono tabular-nums">04</span>
+            <h3 class="feature-card-title">Transparent 8-Metric Analysis</h3>
+            <p class="feature-card-desc">Explainable statistical breakdown with inline pattern annotations and exportable reports.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="workspace-grid" aria-label="Text analysis workspace">
+        <!-- Left Panel: Input -->
+        <div class="panel panel--input">
+          <div class="panel-header">
+            <h2 class="panel-title">Source Text</h2>
+            <div class="sample-actions">
+              <button type="button" id="load-ai-sample" class="btn btn-secondary btn-sm">Load AI Sample</button>
+              <button type="button" id="load-human-sample" class="btn btn-secondary btn-sm">Load Human Sample</button>
+              <button type="button" id="clear-btn" class="btn btn-ghost btn-sm">Clear</button>
+            </div>
+          </div>
+
+          <div class="input-wrapper">
+            <span id="text-input-label" class="sr-only">Text to analyze for AI stylometric patterns</span>
+            <div
+              id="text-input"
+              class="detector-textarea"
+              contenteditable="true"
+              role="textbox"
+              aria-multiline="true"
+              aria-labelledby="text-input-label"
+              spellcheck="true"
+              data-placeholder="Paste or type at least 100 characters of English prose (up to 100M+ characters) — paragraphs, bold/italic, bullet/numbered lists, and line breaks are preserved..."
+            ></div>
+          </div>
+
+          <div class="live-stats-bar font-mono tabular-nums" aria-live="polite">
+            <span class="stat-item"><strong id="stat-chars">0</strong> characters</span>
+            <span class="stat-sep" aria-hidden="true">&middot;</span>
+            <span class="stat-item"><strong id="stat-words">0</strong> words</span>
+            <span class="stat-sep" aria-hidden="true">&middot;</span>
+            <span class="stat-item"><strong id="stat-sentences">0</strong> sentences</span>
+            <span class="stat-sep" aria-hidden="true">&middot;</span>
+            <span class="stat-item">Est. read <strong id="stat-reading">0 sec</strong></span>
+          </div>
+
+          <div id="validation-alert" class="validation-alert" role="alert"></div>
+
+          <div class="input-footer-actions">
+            <span class="input-hint">Minimum 100 characters · Scales from 100 to 100M+ chars</span>
+            <button type="button" id="analyze-btn" class="btn btn-primary">Analyze Text</button>
+          </div>
+        </div>
+
+        <!-- Right Panel: Results & Gauges -->
+        <div class="panel" aria-live="polite">
+          <div class="panel-header">
+            <h2 class="panel-title">Stylometric Assessment</h2>
+          </div>
+
+          <div class="main-gauge-block">
+            <div class="main-gauge-svg-wrap" data-testid="main-gauge">
+              <svg class="gauge-svg" viewBox="0 0 184 184" aria-hidden="true">
+                <circle class="gauge-track" cx="92" cy="92" r="80" stroke-width="11"></circle>
+                <circle
+                  id="main-gauge-progress"
+                  class="gauge-progress"
+                  cx="92"
+                  cy="92"
+                  r="80"
+                  stroke-width="11"
+                  data-current-score="0"
+                ></circle>
+              </svg>
+              <div class="main-gauge-center">
+                <span id="main-gauge-value" class="main-gauge-value font-mono tabular-nums">0%</span>
+                <span class="main-gauge-unit">AI Probability</span>
+              </div>
+            </div>
+
+            <div class="verdict-summary">
+              <h3 id="verdict-label" class="verdict-label">Ready for Analysis</h3>
+              <p id="verdict-explanation" class="verdict-explanation">
+                Paste at least 100 characters of text (up to 100M+ characters) or load a sample passage to run the scale-invariant multi-window engine.
+              </p>
+
+              <div class="scale-key font-mono tabular-nums" aria-label="Probability color scale">
+                <span class="scale-key-item"><span class="scale-swatch scale-swatch--low"></span>0-20% Human</span>
+                <span class="scale-key-item"><span class="scale-swatch scale-swatch--mid"></span>21-50% Mixed</span>
+                <span class="scale-key-item"><span class="scale-swatch scale-swatch--high"></span>51-75% Mod-High</span>
+                <span class="scale-key-item"><span class="scale-swatch scale-swatch--critical"></span>76-100% High AI</span>
+              </div>
+
+              <div class="results-actions">
+                <button type="button" id="export-report-btn" class="btn btn-secondary btn-sm" disabled>
+                  Export Scientific Report (.txt)
+                </button>
+                <button type="button" id="copy-summary-btn" class="btn btn-ghost btn-sm" disabled>
+                  Copy Summary
+                </button>
+                <span id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics-section-header">
+            <h3 class="metrics-section-title">8 Length-Invariant Metrics</h3>
+            <span id="sampling-meta" class="metrics-section-meta font-mono tabular-nums">Noisy-OR Evidence Model</span>
+          </div>
+
+          <div id="metrics-grid" class="metrics-grid" data-testid="metrics-grid"></div>
+        </div>
+      </section>
+
+      <!-- Below Results: Interactive Annotated Text Breakdown -->
+      <section class="panel annotated-panel" aria-labelledby="annotated-heading">
+        <div class="annotated-header">
+          <div>
+            <h2 id="annotated-heading" class="panel-title">Annotated Text Breakdown</h2>
+            <p class="annotated-subtitle">
+              Inspect exact linguistic patterns flagged by the engine. Toggle any category below or hover over highlighted spans for details.
+            </p>
+          </div>
+        </div>
+
+        <div id="legend-bar" class="legend-bar" role="group" aria-label="Filter highlight categories">
+          <button type="button" class="legend-toggle" data-filter="buzzword" aria-pressed="true">
+            <span class="legend-swatch legend-swatch--buzzword" aria-hidden="true"></span>
+            <span>LLM Buzzword</span>
+            <span id="legend-count-buzzword" class="legend-count font-mono tabular-nums">(0)</span>
+          </button>
+
+          <button type="button" class="legend-toggle" data-filter="syntax" aria-pressed="true">
+            <span class="legend-swatch legend-swatch--syntax" aria-hidden="true"></span>
+            <span>Syntax Pattern</span>
+            <span id="legend-count-syntax" class="legend-count font-mono tabular-nums">(0)</span>
+          </button>
+
+          <button type="button" class="legend-toggle" data-filter="punctuation" aria-pressed="true">
+            <span class="legend-swatch legend-swatch--punctuation" aria-hidden="true"></span>
+            <span>Punctuation/Dash</span>
+            <span id="legend-count-punctuation" class="legend-count font-mono tabular-nums">(0)</span>
+          </button>
+
+          <button type="button" class="legend-toggle" data-filter="sentence" aria-pressed="true">
+            <span class="legend-swatch legend-swatch--sentence" aria-hidden="true"></span>
+            <span>Uniform Sentence</span>
+            <span id="legend-count-sentence" class="legend-count font-mono tabular-nums">(0)</span>
+          </button>
+
+          <button type="button" class="legend-toggle" data-filter="trigram" aria-pressed="true">
+            <span class="legend-swatch legend-swatch--trigram" aria-hidden="true"></span>
+            <span>Repeated 3-Gram</span>
+            <span id="legend-count-trigram" class="legend-count font-mono tabular-nums">(0)</span>
+          </button>
+        </div>
+
+        <div id="annotated-output" class="annotated-output" data-testid="annotated-output"></div>
+      </section>
+    </main>
+
+    <div id="hl-tooltip" class="hl-tooltip" role="tooltip"></div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>AI Text Detector &middot; Offline Deterministic Stylometric Analysis</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="index.html">Detector</a>
+          <a href="about.html">About Tool</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms of Use</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="js/detector.js"></script>
+  </body>
+</html>
