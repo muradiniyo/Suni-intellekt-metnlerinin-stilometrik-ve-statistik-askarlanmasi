@@ -448,6 +448,25 @@ input {
    ========================================================================== */
 .features-section {
   margin-bottom: 28px;
+  --fc-front-bg: var(--bg-surface);
+  --fc-front-border: var(--border-hairline);
+  --fc-front-text: var(--text-primary);
+  --fc-back-bg: #f8fafc;
+  --fc-back-border: #cbd5e1;
+  --fc-back-title: #0f172a;
+  --fc-back-desc: #475569;
+  --fc-back-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+}
+
+[data-theme="light"] .features-section {
+  --fc-front-bg: var(--bg-surface);
+  --fc-front-border: var(--border-hairline);
+  --fc-front-text: var(--text-primary);
+  --fc-back-bg: #121824;
+  --fc-back-border: #334155;
+  --fc-back-title: #f1f5f9;
+  --fc-back-desc: #94a3b8;
+  --fc-back-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
 }
 
 .section-heading {
@@ -466,20 +485,27 @@ input {
 
 .feature-card {
   perspective: 900px;
-  min-height: 196px;
-  border-radius: 10px;
+  min-height: 204px;
+  border-radius: 12px;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  transition: transform 0.3s ease;
+}
+
+.feature-card:hover,
+.feature-card:focus-visible,
+.feature-card.is-flipped {
+  transform: translateY(-3px);
 }
 
 .feature-card-inner {
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 196px;
+  min-height: 204px;
   transform-style: preserve-3d;
-  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.3s ease;
 }
 
 .feature-card:hover .feature-card-inner,
@@ -497,67 +523,101 @@ input {
   justify-content: center;
   text-align: center;
   padding: 24px 18px;
-  border-radius: 10px;
+  border-radius: 12px;
   transition:
-    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease,
+    opacity 0.3s ease;
 }
 
-/* Night / Dark Mode default: White bg + Black text & oversized Black icon */
+/* Default state: matches active theme's native panel surface, border & text */
 .feature-card-face--front {
   position: absolute;
   inset: 0;
   gap: 14px;
-  background-color: #ffffff;
-  color: #0a0a0a;
-  border: 1px solid #e4e4e7;
+  background-color: var(--fc-front-bg);
+  color: var(--fc-front-text);
+  border: 1px solid var(--fc-front-border);
   box-shadow: var(--shadow-subtle);
 }
 
-/* Night / Dark Mode hover/tap: Black bg + White text (icon hidden) */
+/* Hover / Focus / Mobile Tap state: inverts cleanly to opposite theme's surface & text (icon hidden) */
 .feature-card-face--back {
   position: relative;
-  min-height: 196px;
+  min-height: 204px;
   height: 100%;
   gap: 8px;
   transform: rotateY(180deg);
-  background-color: #0a0a0a;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow: var(--shadow-hover);
-}
-
-/* Day / Light Mode default: Black bg + White text & oversized White icon */
-[data-theme="light"] .feature-card-face--front {
-  background-color: #0a0a0a;
-  color: #ffffff;
-  border-color: #18181b;
-}
-
-/* Day / Light Mode hover/tap: White bg + Black text (icon hidden) */
-[data-theme="light"] .feature-card-face--back {
-  background-color: #ffffff;
-  color: #0a0a0a;
-  border-color: #0a0a0a;
+  background-color: var(--fc-back-bg);
+  color: var(--fc-back-title);
+  border: 1px solid var(--fc-back-border);
+  box-shadow: var(--fc-back-shadow);
 }
 
 .feature-card-icon-wrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 68px;
-  height: 68px;
-  color: inherit;
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
+  background-color: rgba(96, 165, 250, 0.14);
+  color: #60a5fa;
   flex-shrink: 0;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Dark (Night) Mode default uses dark surface: soft luminous blue/indigo/teal/sky accents */
+.feature-card:nth-child(1) .feature-card-icon-wrap {
+  color: #60a5fa;
+  background-color: rgba(96, 165, 250, 0.14);
+}
+.feature-card:nth-child(2) .feature-card-icon-wrap {
+  color: #818cf8;
+  background-color: rgba(129, 140, 248, 0.14);
+}
+.feature-card:nth-child(3) .feature-card-icon-wrap {
+  color: #2dd4bf;
+  background-color: rgba(45, 212, 191, 0.14);
+}
+.feature-card:nth-child(4) .feature-card-icon-wrap {
+  color: #38bdf8;
+  background-color: rgba(56, 189, 248, 0.14);
+}
+
+/* Light (Day) Mode default uses light surface: rich muted blue/indigo/teal/sky accents */
+[data-theme="light"] .feature-card:nth-child(1) .feature-card-icon-wrap {
+  color: #2563eb;
+  background-color: rgba(37, 99, 235, 0.1);
+}
+[data-theme="light"] .feature-card:nth-child(2) .feature-card-icon-wrap {
+  color: #4f46e5;
+  background-color: rgba(79, 70, 229, 0.1);
+}
+[data-theme="light"] .feature-card:nth-child(3) .feature-card-icon-wrap {
+  color: #0d9488;
+  background-color: rgba(13, 148, 136, 0.11);
+}
+[data-theme="light"] .feature-card:nth-child(4) .feature-card-icon-wrap {
+  color: #0284c7;
+  background-color: rgba(2, 132, 199, 0.1);
 }
 
 .feature-card-icon {
   width: 64px;
   height: 64px;
   display: block;
+  stroke-width: 2.05;
+}
+
+.feature-card:nth-child(1) .feature-card-icon path:first-child,
+.feature-card:nth-child(3) .feature-card-icon rect:first-child {
+  fill: currentColor;
+  fill-opacity: 0.12;
 }
 
 .feature-card-title {
@@ -571,13 +631,9 @@ input {
 .feature-card-desc {
   margin: 0;
   font-size: 0.875rem;
-  color: #e4e4e7;
+  color: var(--fc-back-desc);
   line-height: 1.55;
   max-width: 28ch;
-}
-
-[data-theme="light"] .feature-card-face--back .feature-card-desc {
-  color: #27272a;
 }
 
 /* ==========================================================================
