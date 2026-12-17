@@ -155,6 +155,45 @@
     syncVisibility();
   }
 
+  function initFeatureFlipCards() {
+    const cards = document.querySelectorAll('.feature-card');
+    if (!cards.length) {
+      return;
+    }
+
+    let lastPointerType = '';
+    cards.forEach(function (card) {
+      card.addEventListener('pointerdown', function (e) {
+        lastPointerType = e.pointerType || '';
+      });
+
+      card.addEventListener('click', function () {
+        const isTouchLike =
+          lastPointerType !== 'mouse' ||
+          (typeof window.matchMedia === 'function' &&
+            window.matchMedia('(hover: none)').matches);
+        if (!isTouchLike) {
+          return;
+        }
+        const willFlip = !card.classList.contains('is-flipped');
+        cards.forEach(function (other) {
+          if (other !== card) {
+            other.classList.remove('is-flipped');
+          }
+        });
+        card.classList.toggle('is-flipped', willFlip);
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!e.target || !e.target.closest || !e.target.closest('.feature-card')) {
+        cards.forEach(function (card) {
+          card.classList.remove('is-flipped');
+        });
+      }
+    });
+  }
+
   // Immediately apply saved theme before first paint (prevents FOUC)
   const initialTheme = getSavedTheme();
   document.documentElement.setAttribute('data-theme', initialTheme);
@@ -166,6 +205,7 @@
     highlightActiveNavigation();
     initMobileMenu();
     initToTopButton();
+    initFeatureFlipCards();
 
     const buttons = document.querySelectorAll('[data-theme-toggle]');
     buttons.forEach(function (btn) {

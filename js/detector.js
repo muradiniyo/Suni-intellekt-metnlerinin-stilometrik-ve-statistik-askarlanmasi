@@ -1,5 +1,5 @@
 /**
- * AI Text Detector (Versiya 2) — Scale-Invariant Multi-Window Stylometric Engine
+ * AI Text Detector (Version 3.2) — Stylometric and Statistical Detection of Artificial Intelligence-Generated Texts
  * Handles 100 characters up to 100,000,000+ characters in <50ms via
  * Adaptive Multi-Scale Sampling, 8 Length-Invariant Window Metrics, and
  * Calibrated Logistic Regression + Sigmoid Probability Modeling.
@@ -637,7 +637,7 @@ export function computeMATTR(normalizedWords, windowSize = 50) {
 }
 
 /**
- * Version 2 Calibrated Logistic Regression + Sigmoid Model:
+ * Version 3.2 Calibrated Logistic Regression + Sigmoid Model:
  *   z = -1.5000 + (0.9564 * S1) - (2.7712 * S2) - (2.7156 * S3) + (2.1218 * S4)
  *               - (0.9009 * S5) - (0.1303 * S6) + (2.2902 * S7) + (1.6504 * S8)
  *   P_AI = 1 / (1 + Math.exp(-z))
@@ -1722,7 +1722,7 @@ function buildAnnotationPayload(sourceText, adaptiveResult) {
 }
 
 /**
- * Master Scale-Invariant Multi-Window Stylometric Engine.
+ * Master Scale-Invariant Multi-Window Analyzer (AI Text Detector Version 3.2).
  */
 export function analyzeText(text) {
   const safeText = sanitizeTextForAnalysis(text);
@@ -1826,7 +1826,7 @@ export function analyzeText(text) {
     };
   });
 
-  // Version 2 Calibrated Logistic Regression + Sigmoid: P_AI = 1 / (1 + Math.exp(-z))
+  // Version 3.2 Calibrated Logistic Regression + Sigmoid: P_AI = 1 / (1 + Math.exp(-z))
   const { z: logitZ, probability: overallNormalized } = computeLogisticProbability(
     metricResults.map((m) => m.normalizedScore)
   );
@@ -1862,8 +1862,8 @@ export function buildScientificReport(analysis, sourceText) {
   const isoTime = new Date().toISOString();
   const lines = [
     '========================================================================',
-    'AI TEXT DETECTOR (VERSIYA 2) — STYLOMETRIC ANALYSIS REPORT',
-    '100% Client-Side Multi-Window Engine · https://neyron.az/',
+    'AI TEXT DETECTOR (VERSION 3.2) — STYLOMETRIC AND STATISTICAL DETECTION',
+    'Stylometric and Statistical Detection of Artificial Intelligence-Generated Texts (Offline)',
     '========================================================================',
     '',
     `Generated (UTC):        ${isoTime}`,
@@ -1931,7 +1931,7 @@ export function buildSummaryText(analysis) {
     .join('\n');
 
   return [
-    `AI Text Detector (Versiya 2) — Stylometric Summary`,
+    `AI Text Detector (Version 3.2) — Stylometric Summary`,
     `Overall AI Probability: ${Math.round(analysis.overallScore)}% (${analysis.verdict.label})`,
     `Model: Logistic Regression + Sigmoid (z = ${analysis.logitZ.toFixed(3)}) · ${analysis.sampling.strategyLabel}`,
     `Stats: ${analysis.stats.isEstimated ? '~' : ''}${analysis.stats.wordCount.toLocaleString()} words · ${analysis.stats.isEstimated ? '~' : ''}${analysis.stats.sentenceCount.toLocaleString()} sentences · ${analysis.stats.characters.toLocaleString()} chars`,
@@ -2509,11 +2509,28 @@ if (typeof document !== 'undefined') {
       annotatedOutput.textContent = '';
 
       if (!analysis || !analysis.annotatedText) {
+        const wrap = document.createElement('div');
+        wrap.className = 'annotated-empty-wrap';
+
+        const disclaimer = document.createElement('p');
+        disclaimer.className = 'annotated-disclaimer';
+        const strongNote = document.createElement('strong');
+        strongNote.textContent = 'Note:';
+        disclaimer.appendChild(strongNote);
+        disclaimer.appendChild(
+          document.createTextNode(
+            ' This tool provides a probabilistic stylometric analysis, not definitive proof. Results are not guaranteed to be 100% accurate and should be used for informational and preliminary screening purposes only.'
+          )
+        );
+
         const empty = document.createElement('p');
         empty.className = 'annotated-empty';
         empty.textContent =
           'Run an analysis to inspect inline Multi-LLM clichés, syntactic parallelism, punctuation markers, uniform sentence rhythms, and repeated 3-grams.';
-        annotatedOutput.appendChild(empty);
+
+        wrap.appendChild(disclaimer);
+        wrap.appendChild(empty);
+        annotatedOutput.appendChild(wrap);
         updateLegendCounts(null);
         return;
       }
@@ -2647,7 +2664,7 @@ if (typeof document !== 'undefined') {
         verdictExplanation.textContent = analysis.verdict.explanation;
       }
       if (samplingMeta) {
-        samplingMeta.textContent = `Logistic Regression (Versiya 2) · ${analysis.sampling.strategyLabel}`;
+        samplingMeta.textContent = `Logistic Regression (Version 3.2) · ${analysis.sampling.strategyLabel}`;
       }
 
       for (const m of analysis.metrics) {
@@ -2703,7 +2720,7 @@ if (typeof document !== 'undefined') {
           'Paste at least 100 characters of text (up to 100M+ characters) or load a sample passage to run the scale-invariant multi-window engine.';
       }
       if (samplingMeta) {
-        samplingMeta.textContent = 'Logistic Regression (Versiya 2)';
+        samplingMeta.textContent = 'Logistic Regression (Version 3.2)';
       }
 
       for (const def of METRIC_DEFINITIONS) {

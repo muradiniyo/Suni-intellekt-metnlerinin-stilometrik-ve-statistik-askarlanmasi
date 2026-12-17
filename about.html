@@ -3,19 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>About Tool — AI Text Detector</title>
+    <title>About AI Text Detector — Stylometric and Statistical Detection of Artificial Intelligence-Generated Texts</title>
     <meta
       name="description"
-      content="Scientific breakdown of the 8 stylometric metrics, weighted linear formula, text highlighter methodology, and academic research limitations."
+      content="Scientific breakdown of AI Text Detector: Stylometric and Statistical Detection of Artificial Intelligence-Generated Texts, including 8 deterministic metrics, Logistic Regression + Sigmoid model, and research limitations."
     />
-    <meta property="og:title" content="About Tool — AI Text Detector" />
+    <meta property="og:title" content="About AI Text Detector — Stylometric and Statistical Detection of Artificial Intelligence-Generated Texts" />
     <meta
       property="og:description"
-      content="Transparent explanation of the deterministic 8-metric stylometric scoring model and its academic limitations."
+      content="Transparent explanation of AI Text Detector (Version 3.2): deterministic 8-metric scoring model, inline highlighting, and academic limitations."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://neyron.az/about.html" />
-    <link rel="canonical" href="https://neyron.az/about.html" />
     <script src="js/theme.js"></script>
     <link rel="stylesheet" href="css/styles.css" />
   </head>
@@ -24,7 +22,7 @@
 
     <header class="site-header">
       <div class="header-inner">
-        <a href="index.html" class="brand-wordmark">AI Text Detector <span class="version-badge">Versiya 2</span></a>
+        <a href="index.html" class="brand-wordmark">AI Text Detector <span class="version-badge">V3.2</span></a>
 
         <nav class="primary-nav" aria-label="Primary navigation">
           <a href="index.html" class="nav-link" data-nav-page="index.html">Detector</a>
@@ -72,9 +70,9 @@
 
     <main id="main-content" class="page-main page-main--narrow">
       <section class="page-intro" aria-labelledby="about-heading">
-        <h1 id="about-heading" class="page-title">About the Stylometric Engine (Versiya 2)</h1>
+        <h1 id="about-heading" class="page-title">About AI Text Detector (Version 3.2)</h1>
         <p class="page-subtitle">
-          A transparent breakdown of the Version 2 Logistic Regression + Sigmoid mathematical model, 8 normalized linguistic indicators, inline pattern highlighter, and inherent limitations of statistical authorship analysis.
+          A transparent breakdown of the Version 3.2 Logistic Regression + Sigmoid mathematical model used for Stylometric and Statistical Detection of Artificial Intelligence-Generated Texts, including 8 normalized linguistic indicators, inline pattern highlighting, and research limitations.
         </p>
       </section>
 
@@ -82,7 +80,7 @@
         <article class="content-card">
           <h2>Scale-Invariant Multi-Window Architecture &amp; Logistic Regression + Sigmoid Model</h2>
           <p>
-            To prevent metric decay on long documents while preserving sub-50ms execution even on 100,000,000+ character files, AI Text Detector (Versiya 2) adapts its sampling strategy to document length:
+            To prevent metric decay on long documents while preserving sub-50ms execution even on 100,000,000+ character files, AI Text Detector (Version 3.2) adapts its sampling strategy to document length:
           </p>
           <ul>
             <li><strong>&le; 300 words:</strong> Analyzes the complete text as a single window.</li>
@@ -90,10 +88,10 @@
             <li><strong>&gt; 25,000 words (up to 100M+ characters):</strong> Applies <strong>Stratified Reservoir Sampling</strong> to extract 100 evenly distributed 250-word windows across the beginning, middle, and end in O(1) bounded time.</li>
           </ul>
           <p>
-            In <strong>Version 2</strong>, normalized window medians S<sub>1</sub>&hellip;S<sub>8</sub> &isin; [0, 1] are combined using a calibrated <strong>Logistic Regression</strong> linear combination <em>z</em> passed through the logistic <strong>Sigmoid</strong> activation function:
+            In <strong>Version 3.2</strong>, normalized window medians S<sub>1</sub>&hellip;S<sub>8</sub> &isin; [0, 1] are combined using a calibrated <strong>Logistic Regression</strong> linear combination <em>z</em> passed through the logistic <strong>Sigmoid</strong> activation function:
           </p>
 
-          <div class="formula-block" aria-label="Version 2 Logistic Regression and Sigmoid formula">
+          <div class="formula-block" aria-label="Version 3.2 Logistic Regression and Sigmoid formula">
             <div class="formula-equation">
               z = &minus;1.5000 + 0.9564&middot;S<sub>1</sub> &minus; 2.7712&middot;S<sub>2</sub> &minus; 2.7156&middot;S<sub>3</sub> + 2.1218&middot;S<sub>4</sub> &minus; 0.9009&middot;S<sub>5</sub> &minus; 0.1303&middot;S<sub>6</sub> + 2.2902&middot;S<sub>7</sub> + 1.6504&middot;S<sub>8</sub>
             </div>
@@ -113,7 +111,7 @@
         </article>
 
         <article class="content-card">
-          <h2>The 8 Length-Invariant Stylometric Metrics (Versiya 2)</h2>
+          <h2>The 8 Length-Invariant Stylometric Metrics (Version 3.2)</h2>
           <p>
             Each metric is computed independently inside 250-word windows and normalized to [0.0, 1.0] so scores remain comparable between a 200-word essay and a multi-million-character manuscript.
           </p>
@@ -124,7 +122,7 @@
                 <tr>
                   <th>Metric</th>
                   <th class="num">Coefficient &beta;<sub>i</sub></th>
-                  <th>Mathematical Basis &amp; Version 2 Refinement</th>
+                  <th>Mathematical Basis &amp; Version 3.2 Refinement</th>
                 </tr>
               </thead>
               <tbody>
@@ -251,10 +249,7 @@
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <span>
-          AI Text Detector &middot; Versiya 2 &middot; Hosted on
-          <a href="https://neyron.az/" class="footer-domain-link" rel="noopener">neyron.az</a>
-        </span>
+        <span>AI Text Detector &middot; Version 3.2 &middot; Stylometric and Statistical Detection of Artificial Intelligence-Generated Texts</span>
         <nav class="footer-links" aria-label="Footer navigation">
           <a href="index.html">Detector</a>
           <a href="about.html">About Tool</a>

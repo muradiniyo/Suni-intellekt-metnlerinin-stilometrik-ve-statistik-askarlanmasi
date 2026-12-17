@@ -3,19 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AI Text Detector — Offline Stylometric Analysis</title>
+    <title>AI Text Detector — Stylometric and Statistical Detection of Artificial Intelligence-Generated Texts</title>
     <meta
       name="description"
-      content="Offline-first multi-page stylometric AI text detector with 8 deterministic linguistic metrics, animated SVG gauges, and interactive pattern highlighting."
+      content="AI Text Detector: Stylometric and Statistical Detection of Artificial Intelligence-Generated Texts — offline-first multi-page analyzer with 8 deterministic linguistic metrics, animated SVG gauges, and interactive pattern highlighting."
     />
-    <meta property="og:title" content="AI Text Detector — Offline Stylometric Analysis" />
+    <meta property="og:title" content="AI Text Detector — Stylometric and Statistical Detection of Artificial Intelligence-Generated Texts" />
     <meta
       property="og:description"
-      content="100% client-side deterministic stylometric engine measuring 8 linguistic signals with zero external API calls."
+      content="AI Text Detector: Stylometric and Statistical Detection of Artificial Intelligence-Generated Texts — 100% client-side deterministic analyzer measuring 8 linguistic signals with zero external API calls."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://neyron.az/index.html" />
-    <link rel="canonical" href="https://neyron.az/index.html" />
     <meta name="twitter:card" content="summary_large_image" />
     <script src="js/theme.js"></script>
     <link rel="stylesheet" href="css/styles.css" />
@@ -25,7 +23,7 @@
 
     <header class="site-header">
       <div class="header-inner">
-        <a href="index.html" class="brand-wordmark">AI Text Detector <span class="version-badge">Versiya 2</span></a>
+        <a href="index.html" class="brand-wordmark">AI Text Detector <span class="version-badge">V3.2</span></a>
 
         <nav class="primary-nav" aria-label="Primary navigation">
           <a href="index.html" class="nav-link is-active" data-nav-page="index.html">Detector</a>
@@ -82,59 +80,87 @@
         <h2 id="why-use-heading" class="section-heading">Why Use This Tool?</h2>
         <div class="feature-grid">
           <article class="feature-card" tabindex="0">
-            <span class="feature-card-icon-wrap" aria-hidden="true">
-              <svg class="feature-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                <rect x="9" y="10" width="6" height="5" rx="1"></rect>
-                <path d="M10 10V8a2 2 0 1 1 4 0v2"></path>
-              </svg>
-            </span>
-            <h3 class="feature-card-title">100% Client-Side &amp; Private</h3>
-            <p class="feature-card-desc">Text never leaves your browser. All calculations execute locally in temporary memory.</p>
+            <div class="feature-card-inner">
+              <div class="feature-card-face feature-card-face--front" aria-hidden="true">
+                <span class="feature-card-icon-wrap">
+                  <svg class="feature-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <rect x="9" y="10" width="6" height="5" rx="1"></rect>
+                    <path d="M10 10V8a2 2 0 1 1 4 0v2"></path>
+                  </svg>
+                </span>
+                <span class="feature-card-title">100% Client-Side &amp; Private</span>
+              </div>
+              <div class="feature-card-face feature-card-face--back">
+                <h3 class="feature-card-title">100% Client-Side &amp; Private</h3>
+                <p class="feature-card-desc">Text never leaves your browser. All calculations execute locally in temporary memory.</p>
+              </div>
+            </div>
           </article>
 
           <article class="feature-card" tabindex="0">
-            <span class="feature-card-icon-wrap" aria-hidden="true">
-              <svg class="feature-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 2l20 20"></path>
-                <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
-                <path d="M5 13a10 10 0 0 1 5.17-2.66"></path>
-                <path d="M15.32 10.67A10 10 0 0 1 19 13"></path>
-                <path d="M2 8.82a15 15 0 0 1 4.17-2.65"></path>
-                <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"></path>
-                <circle cx="12" cy="19" r="1"></circle>
-              </svg>
-            </span>
-            <h3 class="feature-card-title">Works Completely Offline</h3>
-            <p class="feature-card-desc">No Wi-Fi, cloud server, or external library is required once the page loads.</p>
+            <div class="feature-card-inner">
+              <div class="feature-card-face feature-card-face--front" aria-hidden="true">
+                <span class="feature-card-icon-wrap">
+                  <svg class="feature-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 2l20 20"></path>
+                    <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
+                    <path d="M5 13a10 10 0 0 1 5.17-2.66"></path>
+                    <path d="M15.32 10.67A10 10 0 0 1 19 13"></path>
+                    <path d="M2 8.82a15 15 0 0 1 4.17-2.65"></path>
+                    <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"></path>
+                    <circle cx="12" cy="19" r="1"></circle>
+                  </svg>
+                </span>
+                <span class="feature-card-title">Works Completely Offline</span>
+              </div>
+              <div class="feature-card-face feature-card-face--back">
+                <h3 class="feature-card-title">Works Completely Offline</h3>
+                <p class="feature-card-desc">No Wi-Fi, cloud server, or external library is required once the page loads.</p>
+              </div>
+            </div>
           </article>
 
           <article class="feature-card" tabindex="0">
-            <span class="feature-card-icon-wrap" aria-hidden="true">
-              <svg class="feature-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-                <rect x="9" y="9" width="6" height="6"></rect>
-                <path d="M15 2v2"></path><path d="M15 20v2"></path>
-                <path d="M2 15h2"></path><path d="M2 9h2"></path>
-                <path d="M20 15h2"></path><path d="M20 9h2"></path>
-                <path d="M9 2v2"></path><path d="M9 20v2"></path>
-              </svg>
-            </span>
-            <h3 class="feature-card-title">Zero AI API &amp; Free</h3>
-            <p class="feature-card-desc">Pure mathematical and stylometric engine with deterministic, reproducible scoring.</p>
+            <div class="feature-card-inner">
+              <div class="feature-card-face feature-card-face--front" aria-hidden="true">
+                <span class="feature-card-icon-wrap">
+                  <svg class="feature-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                    <rect x="9" y="9" width="6" height="6"></rect>
+                    <path d="M15 2v2"></path><path d="M15 20v2"></path>
+                    <path d="M2 15h2"></path><path d="M2 9h2"></path>
+                    <path d="M20 15h2"></path><path d="M20 9h2"></path>
+                    <path d="M9 2v2"></path><path d="M9 20v2"></path>
+                  </svg>
+                </span>
+                <span class="feature-card-title">Zero AI API &amp; Free</span>
+              </div>
+              <div class="feature-card-face feature-card-face--back">
+                <h3 class="feature-card-title">Zero AI API &amp; Free</h3>
+                <p class="feature-card-desc">Pure mathematical and statistical scoring with deterministic, reproducible results.</p>
+              </div>
+            </div>
           </article>
 
           <article class="feature-card" tabindex="0">
-            <span class="feature-card-icon-wrap" aria-hidden="true">
-              <svg class="feature-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 3v18h18"></path>
-                <path d="M7 16v-4"></path>
-                <path d="M12 16V8"></path>
-                <path d="M17 16v-7"></path>
-              </svg>
-            </span>
-            <h3 class="feature-card-title">Transparent 8-Metric Analysis</h3>
-            <p class="feature-card-desc">Explainable statistical breakdown with inline pattern annotations and exportable reports.</p>
+            <div class="feature-card-inner">
+              <div class="feature-card-face feature-card-face--front" aria-hidden="true">
+                <span class="feature-card-icon-wrap">
+                  <svg class="feature-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18"></path>
+                    <path d="M7 16v-4"></path>
+                    <path d="M12 16V8"></path>
+                    <path d="M17 16v-7"></path>
+                  </svg>
+                </span>
+                <span class="feature-card-title">Transparent 8-Metric Analysis</span>
+              </div>
+              <div class="feature-card-face feature-card-face--back">
+                <h3 class="feature-card-title">Transparent 8-Metric Analysis</h3>
+                <p class="feature-card-desc">Explainable statistical breakdown with inline pattern annotations and exportable reports.</p>
+              </div>
+            </div>
           </article>
         </div>
       </section>
@@ -236,7 +262,7 @@
 
           <div class="metrics-section-header">
             <h3 class="metrics-section-title">8 Length-Invariant Metrics</h3>
-            <span id="sampling-meta" class="metrics-section-meta font-mono tabular-nums">Logistic Regression (Versiya 2)</span>
+            <span id="sampling-meta" class="metrics-section-meta font-mono tabular-nums">Logistic Regression (Version 3.2)</span>
           </div>
 
           <div id="metrics-grid" class="metrics-grid" data-testid="metrics-grid"></div>
@@ -294,10 +320,7 @@
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <span>
-          AI Text Detector &middot; Versiya 2 &middot; Hosted on
-          <a href="https://neyron.az/" class="footer-domain-link" rel="noopener">neyron.az</a>
-        </span>
+        <span>AI Text Detector &middot; Version 3.2 &middot; Stylometric and Statistical Detection of Artificial Intelligence-Generated Texts</span>
         <nav class="footer-links" aria-label="Footer navigation">
           <a href="index.html">Detector</a>
           <a href="about.html">About Tool</a>

@@ -149,7 +149,7 @@ test('Capitalized words, acronyms, NBSP normalization, and Cliche density calibr
   assert.equal(mapClicheScore(0), 0);
 });
 
-test('Version 2 Logistic Regression + Sigmoid matches exact coefficients and intercept', () => {
+test('Version 3.2 Logistic Regression + Sigmoid matches exact coefficients and intercept', () => {
   assert.equal(LOGISTIC_INTERCEPT, -1.5);
   assert.deepEqual(LOGISTIC_COEFFICIENTS, [
     0.9564, -2.7712, -2.7156, 2.1218, -0.9009, -0.1303, 2.2902, 1.6504,
@@ -282,7 +282,7 @@ test('AI sample and synthetic AI test text produce non-zero scores across ALL 8 
   assert.equal(human.verdict.label, 'Likely Human');
 });
 
-test('Gauge green 0-20% progression, syllables, sentence segmentation, and Versiya 2 report builders work cleanly', () => {
+test('Gauge green 0-20% progression, syllables, sentence segmentation, and Version 3.2 report builders work cleanly', () => {
   assert.equal(getGaugeColor(0, 'dark'), '#22C55E');
   assert.equal(getGaugeColor(20, 'light'), '#16A34A');
   assert.equal(getGaugeColor(35, 'dark'), '#FACC15');
@@ -298,7 +298,9 @@ test('Gauge green 0-20% progression, syllables, sentence segmentation, and Versi
   const report = buildScientificReport(ai, SAMPLE_AI_TEXT);
   const summary = buildSummaryText(ai);
   assert.match(report, /Logistic Regression \+ Sigmoid/);
-  assert.match(report, /neyron\.az/);
+  assert.match(report, /VERSION 3\.2/);
+  assert.equal(report.includes('neyron.az'), false);
   assert.match(report, /MATTR/);
   assert.match(summary, /Logistic Regression \+ Sigmoid/);
+  assert.match(summary, /Version 3\.2/);
 });
