@@ -116,6 +116,45 @@
     });
   }
 
+  function initToTopButton() {
+    if (document.getElementById('to-top-btn')) {
+      return;
+    }
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'to-top-btn';
+    btn.className = 'to-top-btn';
+    btn.setAttribute('aria-label', 'Back to top');
+    btn.setAttribute('title', 'Back to top');
+    btn.innerHTML =
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 19V5"></path>' +
+      '<path d="m5 12 7-7 7 7"></path>' +
+      '</svg>';
+
+    document.body.appendChild(btn);
+
+    function syncVisibility() {
+      const y = window.scrollY || window.pageYOffset || 0;
+      btn.classList.toggle('is-visible', y > 260);
+    }
+
+    btn.addEventListener('click', function () {
+      const reduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({
+        top: 0,
+        behavior: reduced ? 'auto' : 'smooth',
+      });
+    });
+
+    window.addEventListener('scroll', syncVisibility, { passive: true });
+    syncVisibility();
+  }
+
   // Immediately apply saved theme before first paint (prevents FOUC)
   const initialTheme = getSavedTheme();
   document.documentElement.setAttribute('data-theme', initialTheme);
@@ -126,6 +165,7 @@
     updateToggleButtons(currentTheme);
     highlightActiveNavigation();
     initMobileMenu();
+    initToTopButton();
 
     const buttons = document.querySelectorAll('[data-theme-toggle]');
     buttons.forEach(function (btn) {

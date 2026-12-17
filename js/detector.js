@@ -1,8 +1,8 @@
 /**
- * AI Text Detector — Scale-Invariant Multi-Window Stylometric Engine
+ * AI Text Detector (Versiya 2) — Scale-Invariant Multi-Window Stylometric Engine
  * Handles 100 characters up to 100,000,000+ characters in <50ms via
  * Adaptive Multi-Scale Sampling, 8 Length-Invariant Window Metrics, and
- * Probabilistic Noisy-OR Evidence Aggregation.
+ * Calibrated Logistic Regression + Sigmoid Probability Modeling.
  *
  * 100% Client-Side Vanilla ES6+, Zero External APIs, Zero External CDNs.
  */
@@ -16,62 +16,74 @@ export const RESERVOIR_WINDOW_COUNT = 100;
 export const MASSIVE_CHAR_THRESHOLD = 160000;
 export const ANNOTATED_MAX_CHARS = 24000;
 
+export const LOGISTIC_INTERCEPT = -1.5;
+export const LOGISTIC_COEFFICIENTS = [
+  0.9564,  // S1: Burstiness Inverse
+  -2.7712, // S2: MATTR (50-Word Window)
+  -2.7156, // S3: 3-Gram Repetition Density
+  2.1218,  // S4: Syllable Complexity Uniformity
+  -0.9009, // S5: Typographic Signature
+  -0.1303, // S6: Multi-LLM Cliche Lexicon
+  2.2902,  // S7: Syntactic Parallelism & Rule of 3
+  1.6504,  // S8: Impersonal Tone & Contractions
+];
+
 export const METRIC_DEFINITIONS = [
   {
     id: 'uniformity',
     name: 'Burstiness Inverse',
-    weight: 0.58,
-    weightLabel: 'w = 0.58',
-    description: 'Sentence length CV (sd/mean) excluding short headers (<4 words).',
+    weight: 0.9564,
+    weightLabel: 'β₁ = +0.9564',
+    description: 'Sentence & paragraph length CV (sd/mean) excluding short headers (<4 words).',
   },
   {
     id: 'lexicalDiversity',
     name: 'MATTR (50-Word Window)',
-    weight: 0.44,
-    weightLabel: 'w = 0.44',
+    weight: -2.7712,
+    weightLabel: 'β₂ = -2.7712',
     description: 'Moving-Average Type-Token Ratio calibrated to LLM uniformity (0.72-0.78).',
   },
   {
     id: 'ngramRepetition',
     name: '3-Gram Repetition Density',
-    weight: 0.54,
-    weightLabel: 'w = 0.54',
+    weight: -2.7156,
+    weightLabel: 'β₃ = -2.7156',
     description: 'Repeated 3-word sequences per 100 words inside each 250-word window.',
   },
   {
     id: 'syllableComplexity',
     name: 'Syllable Complexity Uniformity',
-    weight: 0.38,
-    weightLabel: 'w = 0.38',
+    weight: 2.1218,
+    weightLabel: 'β₄ = +2.1218',
     description: 'Ratio of >=3-syllable words combined with low word-length variance.',
   },
   {
     id: 'punctuationSignature',
     name: 'Typographic Signature',
-    weight: 0.42,
-    weightLabel: 'w = 0.42',
-    description: 'Em-dashes, semicolons, and colon-list structures per 100 words.',
+    weight: -0.9009,
+    weightLabel: 'β₅ = -0.9009',
+    description: 'Complex punctuation per 100w (em/en-dash 1.5x; ignores . : ; & math symbols).',
   },
   {
     id: 'buzzwordDensity',
     name: 'Multi-LLM Cliche Lexicon',
-    weight: 0.72,
-    weightLabel: 'w = 0.72',
+    weight: -0.1303,
+    weightLabel: 'β₆ = -0.1303',
     description: 'ChatGPT, Claude, Gemini, DeepSeek & Grok vocabulary and stock phrases.',
   },
   {
     id: 'syntacticParallelism',
     name: 'Syntactic Parallelism & Rule of 3',
-    weight: 0.58,
-    weightLabel: 'w = 0.58',
+    weight: 2.2902,
+    weightLabel: 'β₇ = +2.2902',
     description: 'Paired rhetorical contrasts and triple enumerations (X, Y, and Z).',
   },
   {
     id: 'impersonalTone',
     name: 'Impersonal Tone & Contractions',
-    weight: 0.30,
-    weightLabel: 'w = 0.30',
-    description: 'Absence of natural contractions and first-person pronouns.',
+    weight: 1.6504,
+    weightLabel: 'β₈ = +1.6504',
+    description: 'Absence of first-person pronouns (1.8x human weight) and contractions.',
   },
 ];
 
@@ -329,8 +341,10 @@ export function extractWords(text) {
 
 const SYLLABLE_CACHE = new Map();
 const RE_EM_DASH = /—|–|--/g;
-const RE_SEMICOLON = /;/g;
-const RE_COLON_LIST = /:\s*(?:\n\s*[-*•\d]|[a-zA-Z])/g;
+const RE_ELLIPSIS = /…|\.{3}/g;
+const RE_PROSE_PARENS = /\([A-Za-z][^()\n]{3,}\)|\[[A-Za-z][^\[\]\n]{3,}\]/g;
+const RE_COMPLEX_UNICODE = /[§¶‽†‡«»]/g;
+const RE_STANDARD_AND_MATH_FILTER = /[.,:;!?=+\-*/∑∏<>≤≥≠≈±×÷√∞∫∂∆^%~|\\]/g;
 const RE_WORD_TOKEN = /\b[A-Za-z]+(?:['’-][A-Za-z]+)*\b/g;
 
 /**
@@ -480,6 +494,25 @@ export function mapBurstinessCVToScore(cv) {
 }
 
 /**
+ * Paragraph-length burstiness mapping: uniform AI paragraph blocks (CV <= 0.12)
+ * score high while organic variable paragraph lengths (CV >= 0.45) score low.
+ */
+export function mapParagraphBurstinessCVToScore(cv) {
+  if (!Number.isFinite(cv) || cv < 0) return 0;
+  if (cv <= 0.06) return 1.0;
+  if (cv <= 0.12) {
+    return 1.0 - ((cv - 0.06) / 0.06) * 0.20;
+  }
+  if (cv <= 0.25) {
+    return 0.80 - ((cv - 0.12) / 0.13) * 0.45;
+  }
+  if (cv <= 0.45) {
+    return 0.35 - ((cv - 0.25) / 0.20) * 0.30;
+  }
+  return 0.05;
+}
+
+/**
  * Smooth MATTR calibration mapping standard English TTR/MATTR (0.45 - 0.85)
  * into [0.15, 0.90] (15% - 90%) peaking on the LLM uniformity band [0.72, 0.78]
  * without clamping valid prose to 0%.
@@ -604,18 +637,79 @@ export function computeMATTR(normalizedWords, windowSize = 50) {
 }
 
 /**
- * Probabilistic Noisy-OR Evidence Aggregation:
- * P_AI = 1 - prod(1 - w_i * S_i)
- * Guarantee: if all S_i === 0 -> P_AI === 0 exactly.
+ * Version 2 Calibrated Logistic Regression + Sigmoid Model:
+ *   z = -1.5000 + (0.9564 * S1) - (2.7712 * S2) - (2.7156 * S3) + (2.1218 * S4)
+ *               - (0.9009 * S5) - (0.1303 * S6) + (2.2902 * S7) + (1.6504 * S8)
+ *   P_AI = 1 / (1 + Math.exp(-z))
  */
-export function computeNoisyOR(metricScoresNormalized, weights) {
-  let survivalProduct = 1.0;
-  for (let i = 0; i < metricScoresNormalized.length; i++) {
-    const s = clamp(metricScoresNormalized[i], 0, 1);
-    const w = clamp(weights[i], 0, 1);
-    survivalProduct *= 1 - w * s;
+export function computeLogisticProbability(metricScoresNormalized, coefficients = LOGISTIC_COEFFICIENTS, intercept = LOGISTIC_INTERCEPT) {
+  let z = intercept;
+  for (let i = 0; i < coefficients.length; i++) {
+    const s = clamp(metricScoresNormalized[i] || 0, 0, 1);
+    z += coefficients[i] * s;
   }
-  return clamp(1 - survivalProduct, 0, 1);
+  const probability = clamp(1 / (1 + Math.exp(-z)), 0, 1);
+  return { z, probability };
+}
+
+/**
+ * Extract complex punctuation marks while strictly ignoring standard punctuation
+ * (., :, ;, ,, !, ?) and mathematical/formula symbols (=, +, -, *, /, ∑, ∏, <, >, etc.).
+ * Em-dashes (—) and en-dashes (–) receive 1.5x weight (+50% impact).
+ */
+export function analyzeComplexPunctuation(text) {
+  const source = String(text || '');
+  if (!source) {
+    return { dashCount: 0, otherComplexCount: 0, weightedCount: 0 };
+  }
+
+  let dashCount = 0;
+  let otherComplexCount = 0;
+
+  // Match em-dash (—), en-dash (–), or double-hyphen (--) before stripping single '-' math minus
+  const dashMatches = source.match(RE_EM_DASH);
+  if (dashMatches) {
+    dashCount = dashMatches.length;
+  }
+
+  // Fast guard before regex replacements for ellipsis, prose parentheses, and special Unicode marks
+  const mayHaveComplexOther =
+    source.indexOf('(') !== -1 ||
+    source.indexOf('[') !== -1 ||
+    source.indexOf('…') !== -1 ||
+    source.indexOf('...') !== -1 ||
+    RE_COMPLEX_UNICODE.test(source);
+
+  if (mayHaveComplexOther) {
+    const withoutDashes = dashCount > 0 ? source.replace(RE_EM_DASH, ' ') : source;
+    const ellipsisMatches = withoutDashes.match(RE_ELLIPSIS);
+    if (ellipsisMatches) {
+      otherComplexCount += ellipsisMatches.length;
+    }
+
+    // Filter out ellipsis, standard punctuation (. , : ; ! ?), and math/formula symbols
+    const filtered = withoutDashes
+      .replace(RE_ELLIPSIS, ' ')
+      .replace(RE_STANDARD_AND_MATH_FILTER, ' ');
+
+    const parenMatches = filtered.match(RE_PROSE_PARENS);
+    if (parenMatches) {
+      otherComplexCount += parenMatches.length;
+    }
+
+    RE_COMPLEX_UNICODE.lastIndex = 0;
+    const unicodeMatches = filtered.match(RE_COMPLEX_UNICODE);
+    if (unicodeMatches) {
+      otherComplexCount += unicodeMatches.length;
+    }
+  }
+
+  const weightedCount = dashCount * 1.5 + otherComplexCount * 1.0;
+  return {
+    dashCount,
+    otherComplexCount,
+    weightedCount,
+  };
 }
 
 const CONTRACTION_SET = new Set([
@@ -684,6 +778,8 @@ export function analyzeWindow(windowText) {
   let wordCapacity = REUSABLE_WORD_IDS.length;
   let nWords = 0;
   const allSentenceLengths = [];
+  const blankParagraphLengths = [];
+  const lineParagraphLengths = [];
 
   let nextWordId = 0;
   let complexWordCount = 0;
@@ -691,11 +787,10 @@ export function analyzeWindow(windowText) {
   let buzzWordCount = 0;
   let firstPersonCount = 0;
   let contractionCount = 0;
-  let emDashCount = 0;
-  let semicolonCount = 0;
-  let colonListCount = 0;
 
   let currentSentenceWords = 0;
+  let currentBlankParaWords = 0;
+  let currentLineParaWords = 0;
   let lastWord = '';
   let wordStart = -1;
 
@@ -745,6 +840,8 @@ export function analyzeWindow(windowText) {
         nWords++;
         wordLenSum += wLen;
         currentSentenceWords++;
+        currentBlankParaWords++;
+        currentLineParaWords++;
 
         const flags = getWordFlags(norm, wLen);
         if (flags !== 0) {
@@ -759,27 +856,37 @@ export function analyzeWindow(windowText) {
 
     if (i === len) break;
 
-    if (c === 8212 || c === 8211) {
-      emDashCount++;
-    } else if (c === 45 && i + 1 < len && normalizedInput.charCodeAt(i + 1) === 45) {
-      emDashCount++;
-      i++;
-    } else if (c === 59) {
-      semicolonCount++;
-    } else if (c === 58) {
-      let k = i + 1;
-      while (k < len && (normalizedInput.charCodeAt(k) === 32 || normalizedInput.charCodeAt(k) === 9)) k++;
-      if (k < len) {
-        const nc = normalizedInput.charCodeAt(k);
-        if ((nc >= 97 && nc <= 122) || nc === 10) {
-          colonListCount++;
-        }
-      }
-    } else if (c === 10) {
+    if (c === 10) {
       if (currentSentenceWords > 0) {
         allSentenceLengths.push(currentSentenceWords);
         currentSentenceWords = 0;
       }
+      if (currentLineParaWords >= 10) {
+        lineParagraphLengths.push(currentLineParaWords);
+      }
+      currentLineParaWords = 0;
+
+      // Count consecutive newlines (ignoring spaces/tabs between newlines) for blank-line paragraphs
+      let nlCount = 1;
+      let j = i + 1;
+      while (j < len) {
+        const nc = normalizedInput.charCodeAt(j);
+        if (nc === 10) {
+          nlCount++;
+          j++;
+        } else if (nc === 32 || nc === 9) {
+          j++;
+        } else {
+          break;
+        }
+      }
+      if (nlCount >= 2) {
+        if (currentBlankParaWords >= 10) {
+          blankParagraphLengths.push(currentBlankParaWords);
+        }
+        currentBlankParaWords = 0;
+      }
+      i = j - 1;
     } else if (c === 46 || c === 33 || c === 63) {
       if (currentSentenceWords > 0) {
         const next = i + 1 < len ? normalizedInput.charCodeAt(i + 1) : 32;
@@ -800,10 +907,12 @@ export function analyzeWindow(windowText) {
     }
   }
   if (currentSentenceWords > 0) allSentenceLengths.push(currentSentenceWords);
+  if (currentLineParaWords >= 10) lineParagraphLengths.push(currentLineParaWords);
+  if (currentBlankParaWords >= 10) blankParagraphLengths.push(currentBlankParaWords);
 
   const totalWords = Math.max(1, nWords);
 
-  // 1. Burstiness Inverse (exclude headers < 4 words)
+  // 1. Burstiness Inverse: Sentence-length CV + Paragraph-length CV (excluding short headers)
   const proseLengths = [];
   for (let i = 0; i < allSentenceLengths.length; i++) {
     if (allSentenceLengths[i] >= 4) proseLengths.push(allSentenceLengths[i]);
@@ -812,7 +921,7 @@ export function analyzeWindow(windowText) {
 
   let meanLen = 0;
   let cvLen = 0.85;
-  let burstinessScore = 0;
+  let sentenceBurstinessScore = 0;
   if (lengths.length >= 2) {
     let sum = 0;
     for (let i = 0; i < lengths.length; i++) sum += lengths[i];
@@ -823,10 +932,33 @@ export function analyzeWindow(windowText) {
       varSum += d * d;
     }
     cvLen = meanLen > 0 ? Math.sqrt(varSum / lengths.length) / meanLen : 0.85;
-    burstinessScore = mapBurstinessCVToScore(cvLen);
+    sentenceBurstinessScore = mapBurstinessCVToScore(cvLen);
   } else if (lengths.length === 1) {
     meanLen = lengths[0];
-    burstinessScore = meanLen >= 16 && meanLen <= 22 ? 0.55 : 0.15;
+    sentenceBurstinessScore = meanLen >= 16 && meanLen <= 22 ? 0.55 : 0.15;
+  }
+
+  const activeParaLengths =
+    blankParagraphLengths.length >= 2
+      ? blankParagraphLengths
+      : lineParagraphLengths.length >= 2
+      ? lineParagraphLengths
+      : [];
+
+  let paraCV = null;
+  let burstinessScore = sentenceBurstinessScore;
+  if (activeParaLengths.length >= 2) {
+    let pSum = 0;
+    for (let i = 0; i < activeParaLengths.length; i++) pSum += activeParaLengths[i];
+    const pMean = pSum / activeParaLengths.length;
+    let pVarSum = 0;
+    for (let i = 0; i < activeParaLengths.length; i++) {
+      const pd = activeParaLengths[i] - pMean;
+      pVarSum += pd * pd;
+    }
+    paraCV = pMean > 0 ? Math.sqrt(pVarSum / activeParaLengths.length) / pMean : 0.45;
+    const paragraphBurstinessScore = mapParagraphBurstinessCVToScore(paraCV);
+    burstinessScore = clamp(sentenceBurstinessScore * 0.75 + paragraphBurstinessScore * 0.25, 0, 1);
   }
 
   // 2. MATTR (50-word sliding window via reusable Uint16Array over dense IDs)
@@ -913,9 +1045,9 @@ export function analyzeWindow(windowText) {
   const wordLenUniformComp = clamp((0.55 - wordLenCV) / 0.25, 0, 1);
   const syllableScore = clamp(complexComp * 0.72 + wordLenUniformComp * 0.28, 0, 1);
 
-  // 5. Typographic Signature (per 100 words)
-  const punctWeightedPer100 =
-    ((emDashCount * 1.5 + semicolonCount * 1.25 + colonListCount * 0.9) / totalWords) * 100;
+  // 5. Typographic Signature (ignores . : ; and math symbols; em/en-dash = 1.5x weight)
+  const complexPunct = analyzeComplexPunctuation(windowText);
+  const punctWeightedPer100 = (complexPunct.weightedCount / totalWords) * 100;
   const punctuationScore = clamp(punctWeightedPer100 / 2.5, 0, 1);
 
   // 6. Multi-LLM Cliche Lexicon (case-insensitive single words + stock phrases per 100 words)
@@ -1044,8 +1176,8 @@ export function analyzeWindow(windowText) {
   const syntaxPer100 = (syntaxMatchCount / totalWords) * 100;
   const syntaxScore = clamp(syntaxPer100 / 2.0, 0, 1);
 
-  // 8. Impersonal Tone & Contraction Deficit
-  const personalPer100 = ((contractionCount * 1.6 + firstPersonCount * 1.0) / totalWords) * 100;
+  // 8. Impersonal Tone & Contraction Deficit (first-person pronouns carry 1.8x stronger human weight)
+  const personalPer100 = ((firstPersonCount * 1.8 + contractionCount * 1.0) / totalWords) * 100;
   const impersonalScore = clamp(1 - personalPer100 / 6.5, 0, 1);
 
   return {
@@ -1064,15 +1196,15 @@ export function analyzeWindow(windowText) {
       wordCount: nWords,
       sentenceCount: allSentenceLengths.length,
       cvLen,
+      paraCV,
       meanLen,
       mattr,
       repeatsPer100,
       extraTrigramRepeats,
       complexRatio,
       wordLenCV,
-      emDashCount,
-      semicolonCount,
-      colonListCount,
+      emDashCount: complexPunct.dashCount,
+      otherComplexPunctCount: complexPunct.otherComplexCount,
       buzzWordCount,
       phraseCount,
       clichePer100,
@@ -1221,7 +1353,7 @@ export function buildAdaptiveWindows(text) {
 export function getGaugeColor(score, theme = 'dark') {
   const rounded = Math.round(clamp(score, 0, 100));
   if (rounded <= 20) {
-    return theme === 'light' ? '#64748B' : '#FFFFFF';
+    return theme === 'light' ? '#16A34A' : '#22C55E';
   }
   if (rounded <= 50) {
     return '#FACC15';
@@ -1239,7 +1371,7 @@ export function getVerdict(score) {
       band: 'low',
       label: 'Likely Human',
       explanation:
-        'Strong sentence burstiness, natural diction, and personal markers indicate predominantly human authorship.',
+        'Strong sentence and paragraph burstiness, natural diction, and personal markers indicate predominantly human authorship.',
     };
   }
   if (rounded <= 50) {
@@ -1262,7 +1394,7 @@ export function getVerdict(score) {
     band: 'critical',
     label: 'High AI Probability',
     explanation:
-      'Strong Noisy-OR evidence convergence across burstiness uniformity, Multi-LLM clichés, syntactic parallelism, or repetitive phrasing.',
+      'Strong Logistic Regression convergence across sentence/paragraph uniformity, syntactic parallelism, syllable consistency, and impersonal tone.',
   };
 }
 
@@ -1469,7 +1601,7 @@ function buildAnnotationPayload(sourceText, adaptiveResult) {
     return wc >= 16 && wc <= 22 && (Math.abs(wc - meanLen) <= 4.5 || cvLen <= 0.35);
   });
 
-  // Punctuation matches
+  // Complex punctuation matches (ignores . : ; and math symbols; em/en-dash weighted 1.5x)
   const punctuationMatches = [];
   RE_EM_DASH.lastIndex = 0;
   let m;
@@ -1478,16 +1610,25 @@ function buildAnnotationPayload(sourceText, adaptiveResult) {
       start: m.index,
       end: m.index + m[0].length,
       text: m[0],
-      reason: 'Em-dash typographic signature frequently overused in LLM prose.',
+      reason: 'Em/en-dash typographic signature (1.5x complex punctuation weight).',
     });
   }
-  RE_SEMICOLON.lastIndex = 0;
-  while ((m = RE_SEMICOLON.exec(annotatedText)) !== null) {
+  RE_ELLIPSIS.lastIndex = 0;
+  while ((m = RE_ELLIPSIS.exec(annotatedText)) !== null) {
     punctuationMatches.push({
       start: m.index,
-      end: m.index + 1,
-      text: ';',
-      reason: 'Semicolon clause-joining signature common in structured AI output.',
+      end: m.index + m[0].length,
+      text: m[0],
+      reason: 'Ellipsis typographic pause signature (1.0x complex punctuation weight).',
+    });
+  }
+  RE_PROSE_PARENS.lastIndex = 0;
+  while ((m = RE_PROSE_PARENS.exec(annotatedText)) !== null) {
+    punctuationMatches.push({
+      start: m.index,
+      end: m.index + m[0].length,
+      text: m[0],
+      reason: 'Parenthetical clause marker (1.0x complex punctuation weight).',
     });
   }
 
@@ -1574,9 +1715,8 @@ function buildAnnotationPayload(sourceText, adaptiveResult) {
       buzzwords: dedupedBuzzwords.map((b) => b.word),
       syntaxPatterns: dedupedSyntax.map((s) => `${s.label}: "${s.text}"`),
       repeatedTrigrams: repeatedTrigrams.map((t) => `"${t.key}" (${t.count}x)`),
-      emDashCount: punctuationMatches.filter((p) => p.text !== ';').length,
-      semicolonCount: punctuationMatches.filter((p) => p.text === ';').length,
-      colonPatternCount: (annotatedText.match(/:\s*(?:\n\s*[-*•\d]|[a-zA-Z])/g) || []).length,
+      emDashCount: punctuationMatches.filter((p) => p.text === '—' || p.text === '–' || p.text === '--').length,
+      otherComplexPunctCount: punctuationMatches.filter((p) => p.text !== '—' && p.text !== '–' && p.text !== '--').length,
     },
   };
 }
@@ -1638,14 +1778,19 @@ export function analyzeText(text) {
 
   // Median telemetry for crisp per-card display
   const medCV = computeMedian(windowResults.map((w) => w.telemetry.cvLen));
+  const paraCVs = windowResults
+    .map((w) => w.telemetry.paraCV)
+    .filter((v) => v !== null && Number.isFinite(v));
+  const medParaCV = paraCVs.length > 0 ? computeMedian(paraCVs) : null;
   const medMeanLen = computeMedian(windowResults.map((w) => w.telemetry.meanLen));
   const medMATTR = computeMedian(windowResults.map((w) => w.telemetry.mattr));
   const medRepeatsPer100 = computeMedian(windowResults.map((w) => w.telemetry.repeatsPer100));
   const medComplexRatio = computeMedian(windowResults.map((w) => w.telemetry.complexRatio));
   const medWordLenCV = computeMedian(windowResults.map((w) => w.telemetry.wordLenCV));
   const medEmDash = Math.round(computeMedian(windowResults.map((w) => w.telemetry.emDashCount)));
-  const medSemi = Math.round(computeMedian(windowResults.map((w) => w.telemetry.semicolonCount)));
-  const medColon = Math.round(computeMedian(windowResults.map((w) => w.telemetry.colonListCount)));
+  const medOtherComplex = Math.round(
+    computeMedian(windowResults.map((w) => w.telemetry.otherComplexPunctCount))
+  );
   const medClichePer100 = computeMedian(windowResults.map((w) => w.telemetry.clichePer100));
   const medSyntaxCount = Math.round(
     computeMedian(windowResults.map((w) => w.telemetry.syntaxMatchCount))
@@ -1658,14 +1803,17 @@ export function analyzeText(text) {
   );
 
   const rawSummaries = {
-    uniformity: `CV ${medCV.toFixed(2)} · Avg ${medMeanLen.toFixed(1)} w/sent`,
+    uniformity:
+      medParaCV !== null
+        ? `Sent CV ${medCV.toFixed(2)} · Para CV ${medParaCV.toFixed(2)} · Avg ${medMeanLen.toFixed(1)} w`
+        : `Sent CV ${medCV.toFixed(2)} · Avg ${medMeanLen.toFixed(1)} w/sent`,
     lexicalDiversity: `MATTR-50 ${medMATTR.toFixed(2)} (LLM band 0.72-0.78)`,
     ngramRepetition: `${medRepeatsPer100.toFixed(1)} repeats / 100w`,
     syllableComplexity: `${Math.round(medComplexRatio * 100)}% >=3 syl · len CV ${medWordLenCV.toFixed(2)}`,
-    punctuationSignature: `${medEmDash} dash · ${medSemi} semi · ${medColon} colon / win`,
+    punctuationSignature: `${medEmDash} dash (1.5x) · ${medOtherComplex} other / win`,
     buzzwordDensity: `${medClichePer100.toFixed(1)} weighted cliches / 100w`,
     syntacticParallelism: `${medSyntaxCount} pattern${medSyntaxCount === 1 ? '' : 's'} / window`,
-    impersonalTone: `${medContractions} contr · ${medFirstPerson} 1st-person / win`,
+    impersonalTone: `${medFirstPerson} 1st-person (1.8x) · ${medContractions} contr`,
   };
 
   const metricResults = METRIC_DEFINITIONS.map((def) => {
@@ -1678,10 +1826,9 @@ export function analyzeText(text) {
     };
   });
 
-  // Probabilistic Noisy-OR Aggregation: P_AI = 1 - prod(1 - w_i * S_i)
-  const overallNormalized = computeNoisyOR(
-    metricResults.map((m) => m.normalizedScore),
-    metricResults.map((m) => m.weight)
+  // Version 2 Calibrated Logistic Regression + Sigmoid: P_AI = 1 / (1 + Math.exp(-z))
+  const { z: logitZ, probability: overallNormalized } = computeLogisticProbability(
+    metricResults.map((m) => m.normalizedScore)
   );
   const overallScore = round1(overallNormalized * 100);
   const verdict = getVerdict(overallScore);
@@ -1694,6 +1841,7 @@ export function analyzeText(text) {
   return {
     overallScore,
     overallNormalized,
+    logitZ,
     verdict,
     stats,
     sampling: {
@@ -1714,13 +1862,14 @@ export function buildScientificReport(analysis, sourceText) {
   const isoTime = new Date().toISOString();
   const lines = [
     '========================================================================',
-    'AI TEXT DETECTOR — SCALE-INVARIANT STYLOMETRIC ANALYSIS REPORT',
-    '100% Client-Side Multi-Window Engine (Offline Execution)',
+    'AI TEXT DETECTOR (VERSIYA 2) — STYLOMETRIC ANALYSIS REPORT',
+    '100% Client-Side Multi-Window Engine · https://neyron.az/',
     '========================================================================',
     '',
     `Generated (UTC):        ${isoTime}`,
     `Overall AI Probability: ${analysis.overallScore.toFixed(1)}% (${analysis.verdict.label})`,
-    `Aggregation Formula:    Noisy-OR  P_AI = 1 - prod(1 - w_i * S_i)`,
+    `Aggregation Model:      Logistic Regression + Sigmoid (z = ${analysis.logitZ.toFixed(4)})`,
+    `Formula:                P_AI = 1 / (1 + exp(-z))`,
     `Sampling Strategy:      ${analysis.sampling.strategyLabel}`,
     `Execution Time:         ${analysis.sampling.elapsedMs} ms`,
     '',
@@ -1736,9 +1885,9 @@ export function buildScientificReport(analysis, sourceText) {
   ];
 
   for (const m of analysis.metrics) {
-    const effective = (m.weight * m.normalizedScore * 100).toFixed(1);
+    const contrib = (m.weight * m.normalizedScore).toFixed(4);
     lines.push(
-      `${m.name.padEnd(34)} ${String(m.score.toFixed(1) + '%').padStart(7)}  (${m.weightLabel}, w*S = ${effective}%)`
+      `${m.name.padEnd(34)} ${String(m.score.toFixed(1) + '%').padStart(7)}  (${m.weightLabel}, β*S = ${contrib})`
     );
     lines.push(`    Detail: ${m.rawSummary}`);
   }
@@ -1751,7 +1900,7 @@ export function buildScientificReport(analysis, sourceText) {
   lines.push(`Repeated 3-Grams (${analysis.details.repeatedTrigrams.length}): ${analysis.details.repeatedTrigrams.slice(0, 25).join(', ') || 'None'}`);
   lines.push(`Uniform Sentences (16-22w): ${analysis.highlightCounts.sentence}`);
   lines.push(
-    `Punctuation Markers: ${analysis.details.emDashCount} em-dash(es), ${analysis.details.semicolonCount} semicolon(s), ${analysis.details.colonPatternCount} colon structure(s)`
+    `Complex Punctuation Markers: ${analysis.details.emDashCount} em/en-dash(es) [1.5x], ${analysis.details.otherComplexPunctCount} other complex mark(s) [standard . : ; & math ignored]`
   );
   lines.push('');
   lines.push('ANALYZED TEXT EXCERPT');
@@ -1782,9 +1931,9 @@ export function buildSummaryText(analysis) {
     .join('\n');
 
   return [
-    `AI Text Detector — Scale-Invariant Stylometric Summary`,
+    `AI Text Detector (Versiya 2) — Stylometric Summary`,
     `Overall AI Probability: ${Math.round(analysis.overallScore)}% (${analysis.verdict.label})`,
-    `Model: Noisy-OR · ${analysis.sampling.strategyLabel}`,
+    `Model: Logistic Regression + Sigmoid (z = ${analysis.logitZ.toFixed(3)}) · ${analysis.sampling.strategyLabel}`,
     `Stats: ${analysis.stats.isEstimated ? '~' : ''}${analysis.stats.wordCount.toLocaleString()} words · ${analysis.stats.isEstimated ? '~' : ''}${analysis.stats.sentenceCount.toLocaleString()} sentences · ${analysis.stats.characters.toLocaleString()} chars`,
     '',
     '8-Metric Median Breakdown:',
@@ -2498,7 +2647,7 @@ if (typeof document !== 'undefined') {
         verdictExplanation.textContent = analysis.verdict.explanation;
       }
       if (samplingMeta) {
-        samplingMeta.textContent = `Noisy-OR · ${analysis.sampling.strategyLabel}`;
+        samplingMeta.textContent = `Logistic Regression (Versiya 2) · ${analysis.sampling.strategyLabel}`;
       }
 
       for (const m of analysis.metrics) {
@@ -2554,7 +2703,7 @@ if (typeof document !== 'undefined') {
           'Paste at least 100 characters of text (up to 100M+ characters) or load a sample passage to run the scale-invariant multi-window engine.';
       }
       if (samplingMeta) {
-        samplingMeta.textContent = 'Noisy-OR Evidence Model';
+        samplingMeta.textContent = 'Logistic Regression (Versiya 2)';
       }
 
       for (const def of METRIC_DEFINITIONS) {

@@ -14,6 +14,8 @@
       content="Transparent explanation of the deterministic 8-metric stylometric scoring model and its academic limitations."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://neyron.az/about.html" />
+    <link rel="canonical" href="https://neyron.az/about.html" />
     <script src="js/theme.js"></script>
     <link rel="stylesheet" href="css/styles.css" />
   </head>
@@ -22,7 +24,7 @@
 
     <header class="site-header">
       <div class="header-inner">
-        <a href="index.html" class="brand-wordmark">AI Text Detector</a>
+        <a href="index.html" class="brand-wordmark">AI Text Detector <span class="version-badge">Versiya 2</span></a>
 
         <nav class="primary-nav" aria-label="Primary navigation">
           <a href="index.html" class="nav-link" data-nav-page="index.html">Detector</a>
@@ -70,17 +72,17 @@
 
     <main id="main-content" class="page-main page-main--narrow">
       <section class="page-intro" aria-labelledby="about-heading">
-        <h1 id="about-heading" class="page-title">About the Stylometric Engine</h1>
+        <h1 id="about-heading" class="page-title">About the Stylometric Engine (Versiya 2)</h1>
         <p class="page-subtitle">
-          A transparent look at the mathematical model, 8 normalized linguistic indicators, inline pattern highlighter, and inherent limitations of statistical authorship analysis.
+          A transparent breakdown of the Version 2 Logistic Regression + Sigmoid mathematical model, 8 normalized linguistic indicators, inline pattern highlighter, and inherent limitations of statistical authorship analysis.
         </p>
       </section>
 
       <div class="prose-stack">
         <article class="content-card">
-          <h2>Scale-Invariant Multi-Window Architecture &amp; Noisy-OR Model</h2>
+          <h2>Scale-Invariant Multi-Window Architecture &amp; Logistic Regression + Sigmoid Model</h2>
           <p>
-            To prevent metric decay on long documents while preserving sub-50ms execution even on 100,000,000+ character files, AI Text Detector adapts its sampling strategy to document length:
+            To prevent metric decay on long documents while preserving sub-50ms execution even on 100,000,000+ character files, AI Text Detector (Versiya 2) adapts its sampling strategy to document length:
           </p>
           <ul>
             <li><strong>&le; 300 words:</strong> Analyzes the complete text as a single window.</li>
@@ -88,29 +90,32 @@
             <li><strong>&gt; 25,000 words (up to 100M+ characters):</strong> Applies <strong>Stratified Reservoir Sampling</strong> to extract 100 evenly distributed 250-word windows across the beginning, middle, and end in O(1) bounded time.</li>
           </ul>
           <p>
-            Rather than simple linear averaging — which can dilute strong localized evidence — normalized window medians S<sub>i</sub> &isin; [0, 1] are combined using the probabilistic <strong>Noisy-OR</strong> evidence aggregation model:
+            In <strong>Version 2</strong>, normalized window medians S<sub>1</sub>&hellip;S<sub>8</sub> &isin; [0, 1] are combined using a calibrated <strong>Logistic Regression</strong> linear combination <em>z</em> passed through the logistic <strong>Sigmoid</strong> activation function:
           </p>
 
-          <div class="formula-block" aria-label="Probabilistic Noisy-OR formula">
+          <div class="formula-block" aria-label="Version 2 Logistic Regression and Sigmoid formula">
             <div class="formula-equation">
-              P<sub>AI</sub> = 1 &minus; &Pi;<sub>i=1..8</sub> (1 &minus; w<sub>i</sub> &times; S<sub>i</sub>)
+              z = &minus;1.5000 + 0.9564&middot;S<sub>1</sub> &minus; 2.7712&middot;S<sub>2</sub> &minus; 2.7156&middot;S<sub>3</sub> + 2.1218&middot;S<sub>4</sub> &minus; 0.9009&middot;S<sub>5</sub> &minus; 0.1303&middot;S<sub>6</sub> + 2.2902&middot;S<sub>7</sub> + 1.6504&middot;S<sub>8</sub>
+            </div>
+            <div class="formula-equation" style="margin-top: 10px;">
+              P<sub>AI</sub> = 1 / (1 + e<sup>&minus;z</sup>)
             </div>
             <div class="formula-caption font-mono tabular-nums">
-              Zero AI evidence (S<sub>i</sub> = 0) guarantees exactly 0%, while strong signals in 2-3 metrics elevate P<sub>AI</sub> to 75%-95%.
+              Positive coefficients (S<sub>1</sub>, S<sub>4</sub>, S<sub>7</sub>, S<sub>8</sub>) increase AI probability; negative coefficients (S<sub>2</sub>, S<sub>3</sub>, S<sub>5</sub>, S<sub>6</sub>) counterbalance collinearity and human variance.
             </div>
           </div>
 
           <p>
-            The resulting percentage maps onto four transparent visual probability intervals:
-            <strong>0-20%</strong> (Likely Human), <strong>21-50%</strong> (Mixed / Low AI Signal),
-            <strong>51-75%</strong> (Moderate-High AI Signal), and <strong>76-100%</strong> (High AI Probability).
+            The resulting Sigmoid probability maps onto four color-coded assessment intervals:
+            <strong>0-20%</strong> (Likely Human, Green), <strong>21-50%</strong> (Mixed / Low AI Signal, Yellow),
+            <strong>51-75%</strong> (Moderate-High AI Signal, Orange), and <strong>76-100%</strong> (High AI Probability, Red).
           </p>
         </article>
 
         <article class="content-card">
-          <h2>The 8 Length-Invariant Stylometric Metrics</h2>
+          <h2>The 8 Length-Invariant Stylometric Metrics (Versiya 2)</h2>
           <p>
-            Each metric is computed independently inside 250-word windows and normalized to [0.0, 1.0] so scores remain strictly comparable between a 200-word essay and a 500-page manuscript.
+            Each metric is computed independently inside 250-word windows and normalized to [0.0, 1.0] so scores remain comparable between a 200-word essay and a multi-million-character manuscript.
           </p>
 
           <div class="table-scroll">
@@ -118,65 +123,65 @@
               <thead>
                 <tr>
                   <th>Metric</th>
-                  <th class="num">Evidence w<sub>i</sub></th>
-                  <th>Mathematical Basis &amp; Linguistic Signal</th>
+                  <th class="num">Coefficient &beta;<sub>i</sub></th>
+                  <th>Mathematical Basis &amp; Version 2 Refinement</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>1. Burstiness Inverse</td>
-                  <td class="num font-mono tabular-nums">0.58</td>
+                  <td>1. Burstiness Inverse (S<sub>1</sub>)</td>
+                  <td class="num font-mono tabular-nums">+0.9564</td>
                   <td>
-                    Excludes short headers (&lt;4 words) and maps sentence-length coefficient of variation (CV = &sigma;/&mu;) onto [0, 1]: CV 0.30 &rarr; 0.90, CV 0.55 &rarr; 0.45, CV &ge; 0.85 &rarr; &le; 0.05.
+                    Combines <strong>both sentence-length AND paragraph-length</strong> burstiness/variance (CV = &sigma;/&mu;) while excluding short headers (&lt;4 words) so structural rhythm is captured across levels.
                   </td>
                 </tr>
                 <tr>
-                  <td>2. MATTR (50-Word Window)</td>
-                  <td class="num font-mono tabular-nums">0.44</td>
+                  <td>2. MATTR (50-Word Window) (S<sub>2</sub>)</td>
+                  <td class="num font-mono tabular-nums">&minus;2.7712</td>
                   <td>
-                    Moving-Average Type-Token Ratio computed over 50-word sliding windows and calibrated to the characteristic LLM uniformity band (0.72-0.78).
+                    Moving-Average Type-Token Ratio computed over 50-word sliding windows and calibrated against natural vocabulary dispersion.
                   </td>
                 </tr>
                 <tr>
-                  <td>3. 3-Gram Repetition Density</td>
-                  <td class="num font-mono tabular-nums">0.54</td>
+                  <td>3. 3-Gram Repetition Density (S<sub>3</sub>)</td>
+                  <td class="num font-mono tabular-nums">&minus;2.7156</td>
                   <td>
-                    Repeated contiguous 3-word sequences per 100 words inside each window (&ge; 2 repeats/100w yields &gt; 0.70 signal).
+                    Repeated contiguous 3-word sequences per 100 words inside each window, weighted negatively in the multivariate regression to calibrate against organic phrasing repetition.
                   </td>
                 </tr>
                 <tr>
-                  <td>4. Syllable Complexity Uniformity</td>
-                  <td class="num font-mono tabular-nums">0.38</td>
+                  <td>4. Syllable Complexity Uniformity (S<sub>4</sub>)</td>
+                  <td class="num font-mono tabular-nums">+2.1218</td>
                   <td>
                     Blends the proportion of multisyllabic words (&ge; 3 syllables) with low variance in character word length across each window.
                   </td>
                 </tr>
                 <tr>
-                  <td>5. Typographic Signature</td>
-                  <td class="num font-mono tabular-nums">0.42</td>
+                  <td>5. Typographic Signature (S<sub>5</sub>)</td>
+                  <td class="num font-mono tabular-nums">&minus;0.9009</td>
                   <td>
-                    Measures per-100-word density of em-dashes (&mdash;), semicolons (;), and colon-list structures favored in formatted model output.
+                    Ignores standard punctuation (<code>. : ;</code>) and mathematical symbols (<code>= + - * / &sum; &prod; &lt; &gt;</code>) via regex filtering; assigns a <strong>1.5&times; weight (+50% impact)</strong> to em-dashes (&mdash;) and en-dashes (&ndash;) among complex marks.
                   </td>
                 </tr>
                 <tr>
-                  <td>6. Multi-LLM Cliche Lexicon</td>
-                  <td class="num font-mono tabular-nums">0.72</td>
+                  <td>6. Multi-LLM Cliche Lexicon (S<sub>6</sub>)</td>
+                  <td class="num font-mono tabular-nums">&minus;0.1303</td>
                   <td>
-                    Dictionary covering ChatGPT, Claude, Gemini, DeepSeek, and Grok vocabulary (<em>delve, tapestry, pivotal, underscore, streamline, foster, leverage, harness, robust, seamless, holistic, paradigm, nuanced, catalyst, elevate, empower, embark, meticulous, beacon, vibrant</em>) plus stock phrases (<em>"in today's", "when it comes to", "it's worth noting"</em>).
+                    Dictionary covering ChatGPT, Claude, Gemini, DeepSeek, and Grok vocabulary (<em>delve, tapestry, pivotal, underscore, streamline, foster, leverage, harness, robust, seamless, holistic, paradigm, nuanced, catalyst, elevate, empower, embark, meticulous, beacon, vibrant</em>) plus stock phrases.
                   </td>
                 </tr>
                 <tr>
-                  <td>7. Syntactic Parallelism &amp; Rule of 3</td>
-                  <td class="num font-mono tabular-nums">0.58</td>
+                  <td>7. Syntactic Parallelism &amp; Rule of 3 (S<sub>7</sub>)</td>
+                  <td class="num font-mono tabular-nums">+2.2902</td>
                   <td>
-                    Regex detection of paired contrasts (<em>"not only ... but also"</em>, <em>"whether it's ... or"</em>) and triple enumerations (<em>X, Y, and Z</em>).
+                    Strongest positive AI structural predictor: detects paired contrasts (<em>"not only ... but also"</em>, <em>"whether it's ... or"</em>) and triple enumerations (<em>X, Y, and Z</em>).
                   </td>
                 </tr>
                 <tr>
-                  <td>8. Impersonal Tone &amp; Contractions</td>
-                  <td class="num font-mono tabular-nums">0.30</td>
+                  <td>8. Impersonal Tone &amp; Contractions (S<sub>8</sub>)</td>
+                  <td class="num font-mono tabular-nums">+1.6504</td>
                   <td>
-                    Measures the absence of natural contractions (<em>don't, it's, can't</em>) and first-person pronouns (<em>I, my, we, our</em>).
+                    Measures the absence of personal voice, giving first-person pronouns (<em>I, my, me, we, our, us</em>) a <strong>1.8&times; stronger human-indicator reduction weight</strong> than standard contractions (<em>don't, isn't</em>).
                   </td>
                 </tr>
               </tbody>
@@ -203,7 +208,7 @@
 
             <div class="annotation-guide-item">
               <span class="hl-token hl-punctuation">&mdash;<span class="hl-badge">[Punctuation/Dash]</span></span>
-              <p>Red pill marker flagging em-dashes (&mdash;) and semicolons (;) that contribute to typographic signature density.</p>
+              <p>Red pill marker flagging em-dashes (&mdash;) and en-dashes (&ndash;) at 1.5&times; weight plus complex typographic marks, while ignoring standard punctuation (<code>. : ;</code>) and math symbols.</p>
             </div>
 
             <div class="annotation-guide-item">
@@ -246,7 +251,10 @@
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <span>AI Text Detector &middot; Offline Deterministic Stylometric Analysis</span>
+        <span>
+          AI Text Detector &middot; Versiya 2 &middot; Hosted on
+          <a href="https://neyron.az/" class="footer-domain-link" rel="noopener">neyron.az</a>
+        </span>
         <nav class="footer-links" aria-label="Footer navigation">
           <a href="index.html">Detector</a>
           <a href="about.html">About Tool</a>
